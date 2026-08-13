@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreteExpress - Calculadora de Frete</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f1f5f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background-color: #ffffff;
+      padding: 32px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 400px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      color: #0f172a;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+      font-size: 0.9rem;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: #2563eb;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #2563eb;
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background-color 0.2s;
+    }
+    button:hover {
+      background-color: #1d4ed8;
+    }
+    #resultado {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      text-align: center;
+      font-size: 0.95rem;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sucesso {
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .erro {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>FreteExpress</h1>
+
+    <div class="form-group">
+      <label for="valorProduto">Valor do Produto (R$):</label>
+      <input type="number" id="valorProduto" placeholder="Ex: 150.00" step="0.01" min="0" />
+    </div>
+
+    <div class="form-group">
+      <label for="regiao">Região de Entrega:</label>
+      <select id="regiao">
+        <option value="Nordeste">Nordeste</option>
+        <option value="Sudeste">Sudeste</option>
+        <option value="Sul">Sul</option>
+      </select>
+    </div>
+
+    <button id="calcular">Calcular Frete</button>
+
+    <div id="resultado"></div>
+  </div>
+
+  <script>
+    document.getElementById('calcular').addEventListener('click', () => {
+      const inputValor = document.getElementById('valorProduto').value.trim();
+      const regiao = document.getElementById('regiao').value;
+      const elementoResultado = document.getElementById('resultado');
+
+      const valor = parseFloat(inputValor);
+
+      // Regra Sad Path: Valor <= 0 ou Vazio
+      if (!inputValor || isNaN(valor) || valor <= 0) {
+        elementoResultado.textContent = 'Informe um valor válido';
+        elementoResultado.className = 'erro';
+        return;
+      }
+
+      // Tabela de frete base por região
+      let freteBase = 0;
+      if (regiao === 'Nordeste') freteBase = 15;
+      else if (regiao === 'Sudeste') freteBase = 25;
+      else if (regiao === 'Sul') freteBase = 30;
+
+      // Bônus de Usabilidade: Desconto de 50% para compras acima de R$ 200,00
+      let valorFreteFinal = freteBase;
+      let possuiDesconto = false;
+
+      if (valor > 200) {
+        valorFreteFinal = freteBase * 0.5;
+        possuiDesconto = true;
+      }
+
+      // Formatação e exibição da mensagem de resultado
+      const freteFormatado = valorFreteFinal.toFixed(2);
+      if (possuiDesconto) {
+        elementoResultado.textContent = `Frete para ${regiao}: R$ ${freteFormatado} (Com desconto!)`;
+      } else {
+        elementoResultado.textContent = `Frete para ${regiao}: R$ ${freteFormatado}`;
+      }
+      elementoResultado.className = 'sucesso';
+    });
+  </script>
+
+</body>
+</html>
